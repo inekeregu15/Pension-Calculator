@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNP Pension Calculator</title>
+    <!-- Use the Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('HPRBS Bldg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .no-spinners::-webkit-outer-spin-button,
+        .no-spinners::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .no-spinners {
+            -moz-appearance: textfield;
+        }
+        
+        /* Custom gradient backgrounds */
+        .gradient-primary {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        
+        .gradient-secondary {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        }
+        
+        .gradient-accent {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .gradient-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        /* Card shadow effect */
+        .card-shadow {
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Custom input focus styles */
+        .custom-input:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+        }
+        
+        /* Custom button styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+        }
+        
+        /* Results card styling */
+        .results-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 5px solid;
+            border-image: linear-gradient(to bottom, #3b82f6, #1e40af) 1;
+        }
+        
+        /* Section divider */
+        .section-divider {
+            border-top: 2px dashed #cbd5e1;
+            margin: 1.5rem 0;
+        }
+        
+        /* Badge styling */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .badge-secondary {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        /* Info tooltip */
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .info-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 220px;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -110px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.75rem;
+            font-weight: normal;
+            text-transform: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Animated elements */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* Custom select styling */
+        .custom-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        
+        /* Glow effect */
+        .glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Custom radio/checkbox styling */
+        .form-option {
+            transition: all 0.2s ease;
+        }
+        
+        .form-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Decorative elements */
+        .decoration-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+            z-index: 0;
+        }
+        
+        .decoration-circle-1 {
+            width: 200px;
+            height: 200px;
+            top: -50px;
+            right: -50px;
+        }
+        
+        .decoration-circle-2 {
+            width: 150px;
+            height: 150px;
+            bottom: -50px;
+            left: -50px;
+        }
+        
+        /* Results highlight */
+        .result-highlight {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        /* Progress indicator */
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .progress-indicator::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #e5e7eb;
+            z-index: 0;
+        }
+        
+        .progress-step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #6b7280;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .progress-step.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .progress-label {
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        .progress-step.active .progress-label {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+    <!-- Decorative Elements -->
+    <div class="decoration-circle decoration-circle-1"></div>
+    <div class="decoration-circle decoration-circle-2"></div>
+    
+    <!-- Main Container -->
+    <div class="bg-white p-8 rounded-2xl card-shadow w-full max-w-3xl border border-gray-100 relative z-10 fade-in">
+        <!-- Header Section -->
+        <div class="text-center mb-8 relative">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full gradient-primary text-white mb-4 glow">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+            </div>
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-2 tracking-tight bg-gradient-to-r from-blue-700 to-purple-700 bg-clip-text text-transparent">PNP Pension Calculator</h1>
+            <p class="text-gray-600 max-w-md mx-auto">Calculate your estimated retirement benefits based on your rank, service years, and retirement status.</p>
+            
+            <!-- Progress Indicator -->
+            <div class="progress-indicator mt-6">
+                <div class="progress-step active">
+                    1
+                    <span class="progress-label">Rank</span>
+                </div>
+                <div class="progress-step">
+                    2
+                    <span class="progress-label">Service</span>
+                </div>
+                <div class="progress-step">
+                    3
+                    <span class="progress-label">Results</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="space-y-6 mb-8">
+            <!-- Rank Selection -->
+            <div class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center mb-2">
+                    <label for="rank-salary" class="block text-sm font-medium text-gray-700">Select Rank</label>
+                    <span class="badge badge-primary ml-2">Required</span>
+                </div>
+                <select id="rank-salary"
+                    class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input custom-select">
+                    <!-- Updated base pay values from the provided image -->
+                    <option value="0">-- Select Rank --</option>
+                    <option value="149785.00">Police General (PGEN)</option>
+                    <option value="125574.00">Police Lieutenant General (PLTGEN)</option>
+                    <option value="102896.00">Police Major General (PMGEN)</option>
+                    <option value="91058.00">Police Brigadier General (PBGEN)</option>
+                    <option value="80583.00">Police Colonel (PCOL)</option>
+                    <option value="71313.00">Police Lieutenant Colonel (PLTCOL)</option>
+                    <option value="62555.00">Police Major (PMAJ)</option>
+                    <option value="56582.00">Police Captain (PCPT)</option>
+                    <option value="49528.00">Police Lieutenant (PLT)</option>
+                    <option value="38366.00">Police Executive Master Sergeant (PEMS)</option>
+                    <option value="34761.00">Police Chief Master Sergeant (PCMS)</option>
+                    <option value="34079.00">Police Senior Master Sergeant (PSMS)</option>
+                    <option value="33411.00">Police Master Sergeant (PMSg)</option>
+                    <option value="32114.00">Police Staff Sergeant (PSSg)</option>
+                    <option value="30867.00">Police Corporal (PCpl)</option>
+                    <option value="29668.00">Patrolman/Patrolwoman (Pat)</option>
+                </select>
+            </div>
+
+            <!-- Mode of Retirement Dropdown -->
+            <div class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center mb-2">
+                    <label for="retirement-status" class="block text-sm font-medium text-gray-700">Mode of Retirement</label>
+                    <span class="badge badge-primary ml-2">Required</span>
+                </div>
+                <select id="retirement-status"
+                    class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input custom-select"
+                    onchange="handleRetirementStatusChange()">
+                    <option value="0">-- Select Mode of Retirement --</option>
+                    <option value="compulsory">Compulsorily Retired</option>
+                    <option value="optional">Optionally Retired</option>
+                    <option value="dismissed">Dismissed</option>
+                    <option value="dropped">Dropped from the Roll</option>
+                    <option value="posthumously-retired">Posthumously Retired</option>
+                    <option value="posthumously-separated">Posthumously Separated</option>
+                    <option value="resigned">Resigned</option>
+                    <option value="tppd">TPPD (Perm Disability)</option>
+                    <option value="attrition">Attrition Optional</option>
+                </select>
+            </div>
+
+            <div id="rank-status-container" class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center mb-2">
+                    <label for="rank-status" class="block text-sm font-medium text-gray-700">Rank Promotion Status</label>
+                    <span class="badge badge-primary ml-2">Required</span>
+                    <div class="info-tooltip ml-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="tooltip-text">Select your current rank promotion status for accurate calculation</span>
+                    </div>
+                </div>
+                <select id="rank-status"
+                    class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input custom-select">
+                    <option value="0">-- Select Rank Promotion Status --</option>
+                    <option value="1">Permanent 1 year up</option>
+                    <option value="less-than-one-year">Permanent Less 1 year</option>
+                    <option value="temporary">Temporary</option>
+                </select>
+            </div>
+
+            <!-- Length of Service -->
+            <div class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center mb-2">
+                    <label class="block text-sm font-medium text-gray-700">Length of Service</label>
+                    <span class="badge badge-primary ml-2">Required</span>
+                </div>
+                <div class="mt-1 grid grid-cols-3 gap-4">
+                    <div class="relative">
+                        <input type="number" id="years-service" placeholder="Years"
+                            class="no-spinners block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input">
+                        <span class="absolute right-3 top-3 text-gray-500 text-sm font-medium">yrs</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="months-service" placeholder="Months"
+                            class="no-spinners block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input">
+                        <span class="absolute right-3 top-3 text-gray-500 text-sm font-medium">mos</span>
+                    </div>
+                    <div class="relative">
+                        <input type="number" id="days-service" placeholder="Days"
+                            class="no-spinners block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input">
+                        <span class="absolute right-3 top-3 text-gray-500 text-sm font-medium">days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Long Pay Dropdown -->
+            <div class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <div class="flex items-center mb-2">
+                    <label for="long-pay" class="block text-sm font-medium text-gray-700">Long Pay</label>
+                    <div class="info-tooltip ml-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="tooltip-text">Longevity pay is automatically calculated based on years of service</span>
+                    </div>
+                </div>
+                <select id="long-pay"
+                    class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input custom-select">
+                    <!-- Updated long pay percentages from the provided image -->
+                    <option value="0">-- Long Pay --</option>
+                    <option value="0.0">No Long Pay</option>
+                    <option value="0.10">1st Long Pay (5+ years)</option>
+                    <option value="0.21">2nd Long Pay (10+ years)</option>
+                    <option value="0.331">3rd Long Pay (15+ years)</option>
+                    <option value="0.4641">4th Long Pay (20+ years)</option>
+                    <option value="0.50">5th Long Pay (25+ years)</option>
+                </select>
+            </div>
+
+            <!-- Leave Credits -->
+            <div class="form-option p-4 rounded-xl border border-gray-200 bg-gradient-to-r from-gray-50 to-white">
+                <label for="leave-credits" class="block text-sm font-medium text-gray-700 mb-2">Leave Credits (Days)</label>
+                <div class="relative">
+                    <input type="number" id="leave-credits" placeholder="e.g., 90"
+                        class="no-spinners mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out custom-input">
+                    <span class="absolute right-3 top-3 text-gray-500 text-sm font-medium">days</span>
+                </div>
+            </div>
+
+            <!-- Calculate Button -->
+            <button id="calculate-btn"
+                class="w-full btn-primary text-white font-semibold py-4 px-4 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out text-lg">
+                <span class="flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    Calculate Pension
+                </span>
+            </button>
+        </div>
+
+        <!-- Section Divider -->
+        <div class="section-divider"></div>
+
+        <!-- Results Display -->
+        <div id="results" class="results-card p-6 rounded-xl shadow-inner border border-blue-200 hidden fade-in">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                Calculation Results
+            </h2>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center text-gray-700 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-medium">Retirement Percentage:</span>
+                    <span id="percentage-result" class="text-lg font-semibold text-blue-600"></span>
+                </div>
+                <div class="flex justify-between items-center text-gray-700 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-medium">Calculated Longevity Pay:</span>
+                    <span id="longevity-result" class="text-lg font-semibold text-blue-600"></span>
+                </div>
+                <div class="flex justify-between items-center text-gray-700 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-medium">Total Base Pay:</span>
+                    <span id="total-base-pay" class="text-lg font-semibold text-blue-600"></span>
+                </div>
+                <div class="result-highlight flex justify-between items-center text-gray-700 p-4 rounded-xl shadow-sm">
+                    <span class="font-medium">Estimated Monthly Pension:</span>
+                    <span id="pension-result" class="text-2xl font-bold text-green-700"></span>
+                </div>
+                <div class="flex justify-between items-center text-gray-700 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <span id="lumpsum-label" class="font-medium">Estimated Lumpsum Pension:</span>
+                    <span id="lumpsum-result" class="text-lg font-semibold text-blue-600"></span>
+                </div>
+                 <div class="flex justify-between items-center text-gray-700 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-medium">Commutation of Leave Credits:</span>
+                    <span id="leave-credits-result" class="text-lg font-semibold text-blue-600"></span>
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-4 text-center">
+                This is a theoretical calculation based on available information and should be used as an estimate only.
+            </p>
+        </div>
+
+        <!-- Message Box for Alerts -->
+        <div id="alert-box" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full card-shadow fade-in">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <p id="alert-message" class="text-lg font-semibold text-gray-800 mb-4"></p>
+                    <button id="alert-ok-btn"
+                        class="px-6 py-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 pt-4 border-t border-gray-200 text-center text-gray-500 text-sm">
+            <p>© 2023 PNP Pension Calculator. All calculations are estimates.</p>
+        </div>
+    </div>
+
+    <script>
+        // Custom alert function to replace window.alert
+        function showCustomAlert(message) {
+            const alertBox = document.getElementById('alert-box');
+            document.getElementById('alert-message').textContent = message;
+            alertBox.classList.remove('hidden');
+            document.getElementById('alert-ok-btn').onclick = () => {
+                alertBox.classList.add('hidden');
+            };
+        }
+        
+        // Function to handle visibility of Rank Status based on retirement mode
+        function handleRetirementStatusChange() {
+            const retirementStatus = document.getElementById('retirement-status').value;
+            const rankStatusContainer = document.getElementById('rank-status-container');
+            
+            // Hide the rank status field for statuses that don't have rank-up benefits
+            if (retirementStatus === 'dismissed' || retirementStatus === 'dropped' || retirementStatus === 'resigned' || retirementStatus === 'attrition') {
+                rankStatusContainer.classList.add('hidden');
+                document.getElementById('rank-status').value = 'less-than-one-year'; // Set a default value to prevent errors
+            } else {
+                rankStatusContainer.classList.remove('hidden');
+            }
+        }
+
+
+        document.getElementById('years-service').addEventListener('input', updateLongPayDropdown);
+        document.getElementById('calculate-btn').addEventListener('click', calculatePension);
+
+        function updateLongPayDropdown() {
+            const years = parseInt(document.getElementById('years-service').value, 10);
+            const longPaySelect = document.getElementById('long-pay');
+            
+            if (isNaN(years)) {
+                longPaySelect.value = "0";
+                return;
+            }
+
+            // Updated long pay percentages based on the provided image
+            if (years >= 25) {
+                longPaySelect.value = "0.50";
+            } else if (years >= 20) {
+                longPaySelect.value = "0.4641";
+            } else if (years >= 15) {
+                longPaySelect.value = "0.331";
+            } else if (years >= 10) {
+                longPaySelect.value = "0.21";
+            } else if (years >= 5) {
+                longPaySelect.value = "0.10";
+            } else {
+                longPaySelect.value = "0.0";
+            }
+        }
+
+        function calculatePension() {
+            const rankSelect = document.getElementById('rank-salary');
+            const retirementStatus = document.getElementById('retirement-status').value;
+            const rankStatus = document.getElementById('rank-status').value;
+            let basePay = parseFloat(rankSelect.value);
+            const years = parseFloat(document.getElementById('years-service').value) || 0;
+            const months = parseFloat(document.getElementById('months-service').value) || 0;
+            const days = parseFloat(document.getElementById('days-service').value) || 0;
+            const leaveCredits = parseFloat(document.getElementById('leave-credits').value) || 0;
+            const longPayPercentage = parseFloat(document.getElementById('long-pay').value);
+            
+            // Input validation
+            if (basePay === 0 || isNaN(basePay)) {
+                showCustomAlert("Please select your rank from the dropdown.");
+                return;
+            }
+
+            if (retirementStatus === "0") {
+                showCustomAlert("Please select your mode of retirement.");
+                return;
+            }
+            
+            // Check if rank status is visible and required
+            const rankStatusContainer = document.getElementById('rank-status-container');
+            if (!rankStatusContainer.classList.contains('hidden') && rankStatus === '0') {
+                showCustomAlert("Please select your rank status.");
+                return;
+            }
+
+            // --- New logic for "1 Year Up to Current Rank" ---
+            const ranks = [
+                { rank: 'PGEN', salary: 149785.00 },
+                { rank: 'PLTGEN', salary: 125574.00 },
+                { rank: 'PMGEN', salary: 102896.00 },
+                { rank: 'PBGEN', salary: 91058.00 },
+                { rank: 'PCOL', salary: 80583.00 },
+                { rank: 'PLTCOL', salary: 71313.00 },
+                { rank: 'PMAJ', salary: 62555.00 },
+                { rank: 'PCPT', salary: 56582.00 },
+                { rank: 'PLT', salary: 49528.00 },
+                { rank: 'PEMS', salary: 38366.00 },
+                { rank: 'PCMS', salary: 34761.00 },
+                { rank: 'PSMS', salary: 34079.00 },
+                { rank: 'PMSg', salary: 33411.00 },
+                { rank: 'PSSg', salary: 32114.00 },
+                { rank: 'PCpl', salary: 30867.00 },
+                { rank: 'Pat', salary: 29668.00 },
+            ];
+
+            // If "1 Year Up to Current Rank" is selected and the field is visible, use the next higher rank's salary.
+            if (!rankStatusContainer.classList.contains('hidden') && rankStatus === "1") {
+                const currentRankIndex = ranks.findIndex(r => r.salary === basePay);
+                if (currentRankIndex > 0) {
+                    basePay = ranks[currentRankIndex - 1].salary;
+                }
+            }
+            // --- End of new logic ---
+
+            // Declare variables outside the switch statement to ensure they are accessible
+            let monthlyPension = 0;
+            let longevityPay = 0;
+            let retirementPercentage = 0;
+            let lumpsumPension = 0;
+            let lumpsumLabel = document.getElementById('lumpsum-label');
+            
+            // Logic based on Retirement Status
+            switch (retirementStatus) {
+                case 'compulsory':
+                case 'optional':
+                case 'posthumously-retired':
+                case 'posthumously-separated':
+                    // Standard pension calculation for these cases
+                    longevityPay = basePay * longPayPercentage;
+                    
+                    const totalBasePay = basePay + longevityPay;
+
+                    // Calculate total percentage based on user's values
+                    const totalYears = years + (months / 12) + (days / 365.25);
+                    let totalPercentage;
+                    if (totalYears < 20) {
+                      totalPercentage = (years * 2.5) + (months * 0.208) + (days * 0.006);
+                    } else {
+                      const yearsOver20 = years - 20;
+                      totalPercentage = 50 + (yearsOver20 * 2.5) + (months * 0.208) + (days * 0.006);
+                    }
+                    
+                    retirementPercentage = totalPercentage / 100;
+                    retirementPercentage = Math.min(retirementPercentage, 0.90);
+                    monthlyPension = totalBasePay * retirementPercentage;
+                    lumpsumPension = monthlyPension * 36;
+                    lumpsumLabel.textContent = "Estimated Lumpsum Pension:";
+                    break;
+                case 'tppd':
+                    longevityPay = basePay * longPayPercentage;
+                    const totalBasePayTPPD = basePay + longevityPay;
+                    retirementPercentage = 0.80;
+                    monthlyPension = totalBasePayTPPD * retirementPercentage;
+                    // Lumpsum Pension for TPPD cases
+                    lumpsumPension = monthlyPension * 15;
+                    lumpsumLabel.textContent = "One Year Gratuity:";
+                    break;
+                case 'dismissed':
+                case 'dropped':
+                case 'resigned':
+                case 'attrition':
+                    // These statuses are not eligible for pension or longevity pay
+                    monthlyPension = 0;
+                    longevityPay = 0;
+                    lumpsumPension = 0;
+                    retirementPercentage = 0;
+                    lumpsumLabel.textContent = "Estimated Lumpsum Pension:";
+                    break;
+            }
+
+            // Calculate Commutation of Accumulated Leave (CAL) for all statuses
+            const totalBasePayForCAL = basePay + (basePay * longPayPercentage);
+            const leaveCreditsPay = totalBasePayForCAL * leaveCredits * 0.0481927;
+
+
+            // Display results
+            const resultsDiv = document.getElementById('results');
+            document.getElementById('percentage-result').textContent = (retirementPercentage * 100).toFixed(2) + '%';
+            document.getElementById('longevity-result').textContent = '₱' + longevityPay.toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            document.getElementById('total-base-pay').textContent = '₱' + (basePay + longevityPay).toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            document.getElementById('pension-result').textContent = '₱' + monthlyPension.toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            document.getElementById('lumpsum-result').textContent = '₱' + lumpsumPension.toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            document.getElementById('leave-credits-result').textContent = '₱' + leaveCreditsPay.toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            resultsDiv.classList.remove('hidden');
+            
+            // Update progress indicator
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active');
+                if (index === 2) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+    </script>
+</body>
+
+</html>
